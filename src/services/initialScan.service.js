@@ -538,3 +538,4 @@ export class InitialScanService {
     return result;
   }
 }
+export default new InitialScanService();

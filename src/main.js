@@ -5,7 +5,8 @@
  * connects to the database, and sets up the MCP server.
  */
 
-import { McpServer } from "@modelcontextprotocol/sdk";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import config from "./config.js";
 import logger from "./utils/logger.js";
@@ -221,14 +222,14 @@ async function startServer() {
       mcpContext.relationshipManager = relationshipManager;
 
       // Register the ping_server tool using the correct method
-      mcpServer.tool(
+      mcpServer.registerTool(
         "ping_server",
         {}, // Empty object as we don't need input parameters
         pingServerHandler
       );
 
       // Register the initialize_conversation_context tool
-      mcpServer.tool(
+      mcpServer.registerTool(
         "initialize_conversation_context",
         InitializeConversationContextInputSchema,
         async (params) => {
@@ -241,7 +242,7 @@ async function startServer() {
       );
 
       // Register the retrieve_relevant_context tool
-      mcpServer.tool(
+      mcpServer.registerTool(
         "retrieve_relevant_context",
         RetrieveRelevantContextInputSchema,
         async (params) => {
@@ -252,7 +253,8 @@ async function startServer() {
       logger.info("retrieve_relevant_context tool registered successfully");
 
       // Start the MCP server
-      await mcpServer.listen();
+      const transport = new StdioServerTransport();
+      await mcpServer.connect(transport);
 
       logger.info("MCP server initialized and listening for requests");
       logger.info("DevContext server started successfully");

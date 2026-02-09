@@ -39,7 +39,7 @@ export class GitMonitorService {
     this.intervalMs = config.GIT_MONITOR_INTERVAL_MS || 30000; // Default to 30 seconds if not specified
 
     // Initialize the IndexingService
-    this.indexingService = new IndexingService(dbClient);
+    this.indexingService = IndexingService;
   }
 
   /**
